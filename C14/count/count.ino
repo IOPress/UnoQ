@@ -1,0 +1,46 @@
+
+struct k_thread thread_data1;
+K_THREAD_STACK_DEFINE(stack1, 200);
+struct k_thread thread_data2;
+K_THREAD_STACK_DEFINE(stack2, 200);
+
+
+volatile int64_t count = 0;
+
+void task1(void *p1, void *p2, void *p3) {
+ //  k_sched_lock();
+  for (int i = 0; i < 0xFFFFFF; i++) {
+    count = count + 1;
+  }
+//  k_sched_unlock();
+}
+void task2(void *p1, void *p2, void *p3) {
+ //  k_sched_lock();
+  for (int i = 0; i < 0xFFFFFF; i++) {
+    count = count + 1;
+  }
+ // k_sched_unlock();
+}
+
+void setup() {
+
+  Serial.begin(115200);
+  Serial.write("start\n");
+  static k_tid_t my_tid1 = k_thread_create(&thread_data1, stack1,
+                                           K_THREAD_STACK_SIZEOF(stack1),
+                                           task1,
+                                           NULL, NULL, NULL,
+                                           5, 0, K_NO_WAIT);
+  k_tid_t my_tid2 = k_thread_create(&thread_data2, stack2,
+                                    K_THREAD_STACK_SIZEOF(stack2),
+                                    task2,
+                                    NULL, NULL, NULL,
+                                    5, 0, K_NO_WAIT);
+
+  k_thread_join(my_tid1, K_FOREVER);
+  k_thread_join(my_tid2, K_FOREVER);
+  Serial.print(count, HEX);
+}
+
+void loop() {
+}
